@@ -24,6 +24,8 @@ final class PhotoItem: ObservableObject, Identifiable {
     @Published var thumb: NSImage?
     @Published var status: String = ""
     @Published var analysis: String = ""
+    /// AI 修图时判断的场景 (portrait / landscape / other), 学习口味时按它分类
+    var aiScene: String?
     @Published var busy = false
 
     // AI 识别照片 + 推荐方案
@@ -172,6 +174,18 @@ final class Store: ObservableObject {
     @Published var erasing = false
     @Published var alert: String?
     @Published var tasteSummary = ""
+    /// 学到的习惯: 场景 (portrait / landscape / other) -> 参数 -> AI 修完后再加多少
+    @Published var tasteOffsets: [String: Settings] = [:]
+
+    func takeTaste(_ r: AIBridge.Result) {
+        tasteSummary = r.kv["summary"] ?? ""
+        var off: [String: Settings] = [:]
+        for (k, v) in r.kv where k.hasPrefix("offset.") {
+            let parts = k.split(separator: ".", maxSplits: 2).map(String.init)
+            if parts.count == 3, let d = Double(v) { off[parts[1], default: [:]][parts[2]] = d }
+        }
+        tasteOffsets = off
+    }
     var clipboard: Settings?
     var cancelRequested = false
 
@@ -372,14 +386,18 @@ final class Store: ObservableObject {
         let name = item.name
         let patches = item.patches, cache = item.maskCache, portrait0 = item.portrait
         let scene = StylePicks.scene(of: item)
-        let result: (Settings, String, String?, PortraitRetouch?) = await Task.detached {
-            guard let img = self.renderForAI(base: base, settings: current, name: name, patches: patches, portrait: portrait0) else { return ([:], "", String(localized: "无法生成预览"), nil) }
+        let tasteAll = useTaste && ref == nil ? tasteOffsets : [:]
+        var sceneSeen = scene
+        let result: (Settings, String, String?, PortraitRetouch?, String) = await Task.detached {
+            guard let img = self.renderForAI(base: base, settings: current, name: name, patches: patches, portrait: portrait0) else { return ([:], "", String(localized: "无法生成预览"), nil, scene) }
             var req: [String: Any] = ["style": style, "is_raw": false, "current": AIBridge.numeric(current), "use_taste": useTaste]
             if let a = cache.portraitAnalysis(for: base) { req["portrait"] = ["faces": a.faceCount, "face_size": Double(a.faceWidth)] }
             if let m = self.measureForAI(base: base, settings: current, patches: patches, portrait: portrait0, cache: cache) { req["measure"] = m }
             if let h = StylePicks.hint(scene: scene) { req["picks_hint"] = h }
+            req["scene"] = scene
+            req["taste_by_app"] = true   // 习惯由 Leonix 在最后按学到的量调整 (不写进提示, 免得算两次)
             let r = AIBridge.run("analyze", image: img, reference: ref, request: req)
-            if let e = r.error { return ([:], "", e, nil) }
+            if let e = r.error { return ([:], "", e, nil, scene) }
             var s = AIBridge.settings(from: r)
             var text = r.kv["__analysis"] ?? ""
             var portrait = Self.retouch(from: r)
@@ -428,16 +446,30 @@ final class Store: ObservableObject {
             }
             for (k, v) in vivid where merged2[k] != v { s[k] = v }
             if let vnote { text += "\n\n" + vnote }
+            // 你的口味: 这类照片你通常还会在 AI 结果上再改的量 (从你导出时的手动微调学来的). 本来就要淡 / 冷的风格不加
+            let tasteOff = tasteAll[sceneKind] ?? [:]
+            if !tasteOff.isEmpty && !muted {
+                var final = current
+                for (k, v) in s { final[k] = v }
+                var parts: [String] = []
+                for (k, d) in tasteOff.sorted(by: { $0.key < $1.key }) {
+                    s[k] = Params.clamp(k, (final[k] ?? 0) + d)
+                    parts.append(String(localized: String.LocalizationValue(Params.specByKey[k]?.label ?? k)) + " " + (k == "Exposure2012" ? String(format: "%+.2f", d) : String(format: "%+d", Int(d.rounded()))))
+                }
+                text += "\n\n" + String(localized: "【你的口味】") + String(localized: "按你平时的习惯再调整：") + parts.joined(separator: String(localized: "，"))
+            }
             // 地平线检测在没有清楚地平线的照片上会出错 (实测一张湖景: 歪 2.5°, Vision 说 5.6°), 所以不自动拉正, 由用户在「构图」里点
             if let note { text += "\n\n" + note }
-            return (s, text, nil, portrait)
+            return (s, text, nil, portrait, sceneKind)
         }.value
+        sceneSeen = result.4
         if let e = result.2 {
             item.status = e
             alert = e
             return false
         }
         item.applyAI(result.0, analysis: result.1)
+        item.aiScene = sceneSeen
         if let p = result.3 { item.portrait = p }
         item.status = String(localized: "AI 已修")
         return true
@@ -759,19 +791,20 @@ final class Store: ObservableObject {
 
     /// 导出时记录: AI 给的 vs 你最后定下的, 用来学习你的口味
     func recordForLearning(_ items: [PhotoItem]) {
-        let pairs: [(String, [String: Any], [String: Any])] = items.compactMap { item in
+        if SelfTest.isActive { return }   // 自测导出不是用户的口味
+        let pairs: [(String, [String: Any], [String: Any], String)] = items.compactMap { item in
             guard let ai = item.ai else { return nil }
             var applied = item.base
             let k = item.strength / 100
             for (key, v) in ai { let b = item.base[key] ?? 0; applied[key] = Params.noBlend.contains(key) ? v : b + (v - b) * k }
-            return (item.id.uuidString, AIBridge.numeric(applied), AIBridge.numeric(item.settings))
+            return (item.id.uuidString, AIBridge.numeric(applied), AIBridge.numeric(item.settings), item.aiScene ?? StylePicks.scene(of: item))
         }
         guard !pairs.isEmpty else { return }
         Task.detached {
             _ = AIBridge.run("record", request: ["photos": pairs.map { ["uuid": $0.0, "applied": $0.1] }])
-            _ = AIBridge.run("learn", request: ["photos": pairs.map { ["uuid": $0.0, "current": $0.2] }])
+            _ = AIBridge.run("learn", request: ["photos": pairs.map { ["uuid": $0.0, "current": $0.2, "scene": $0.3] }])
             let t = AIBridge.run("taste")
-            await MainActor.run { self.tasteSummary = t.kv["summary"] ?? "" }
+            await MainActor.run { self.takeTaste(t) }
         }
     }
 
@@ -779,14 +812,14 @@ final class Store: ObservableObject {
     func refreshTaste() {
         Task.detached {
             let t = AIBridge.run("taste")
-            await MainActor.run { self.tasteSummary = t.kv["summary"] ?? "" }
+            await MainActor.run { self.takeTaste(t) }
         }
     }
 
     func resetTaste() {
         Task.detached {
             let t = AIBridge.run("taste", extra: ["--reset"])
-            await MainActor.run { self.tasteSummary = t.kv["summary"] ?? "" }
+            await MainActor.run { self.takeTaste(t) }
         }
     }
 

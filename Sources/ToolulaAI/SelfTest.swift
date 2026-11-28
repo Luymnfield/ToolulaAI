@@ -939,6 +939,10 @@ extension AppDelegate {
                 try? rep.representation(using: .png, properties: [:])?.write(to: out)
             }
             log += store.photos.map { "\($0.name)\t\($0.status)\t\($0.analysis.prefix(120))\t\($0.settings.count) params" }.joined(separator: "\n")
+            // 自动检查 / 口味这类说明 (以【开头的段落) 单独列出来, 测试时好查
+            for p in store.photos {
+                for para in p.analysis.components(separatedBy: "\n\n") where para.hasPrefix("【") { log += "\nnote: \(p.name)\t\(para.replacingOccurrences(of: "\n", with: " "))" }
+            }
             log += "\nmachine: \(SystemInfo.shared.summary)\nalert: \(store.alert ?? "-")\ntaste: \(store.tasteSummary)\n"
             try? log.write(to: out.deletingPathExtension().appendingPathExtension("txt"), atomically: true, encoding: .utf8)
             SetupWizardState.shared.show = false   // 打开着的窗口会挡住退出
