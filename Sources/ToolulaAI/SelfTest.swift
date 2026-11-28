@@ -139,7 +139,7 @@ extension AppDelegate {
         if let r = val("--sim-ram").flatMap(Double.init) { Recommender.simulatedRAM = r }
         if args.contains("--sim-intel") { Recommender.simulateIntel = true }
         if args.contains("--demo-mac") { SystemInfo.demoMac = true; Recommender.simulatedRAM = 128 }
-        let values = Set(["--snapshot", "--section", "--chat", "--ai", "--export", "--download", "--gh-import", "--sim-ram", "--settings", "--export-side", "--video", "--video-model", "--video-seconds", "--comfy-warmup", "--dump-prompt", "--bench", "--setup-install", "--setup-model", "--chat-model", "--image", "--image-model", "--local", "--show-mask", "--erase", "--brush", "--link", "--diagnostics", "--quick", "--hotkey-test", "--keys", "--palette-query", "--doc-test", "--doc-ask", "--queue-test", "--assist-test", "--use-chat-model", "--doc-model", "--broker-model", "--portrait", "--portrait-masks", "--angle", "--hdr"].compactMap(val))
+        let values = Set(["--snapshot", "--section", "--chat", "--ai", "--export", "--download", "--gh-import", "--sim-ram", "--settings", "--export-side", "--video", "--video-model", "--video-seconds", "--comfy-warmup", "--dump-prompt", "--bench", "--setup-install", "--setup-model", "--chat-model", "--image", "--image-model", "--local", "--show-mask", "--erase", "--brush", "--link", "--diagnostics", "--quick", "--hotkey-test", "--keys", "--palette-query", "--doc-test", "--doc-ask", "--queue-test", "--assist-test", "--use-chat-model", "--doc-model", "--broker-model", "--portrait", "--portrait-masks", "--angle", "--hdr", "--image-aspect"].compactMap(val))
         let files = args.dropFirst().filter { !values.contains($0) && !$0.hasPrefix("--")
             && Renderer.imageExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
         Task { @MainActor in
@@ -542,7 +542,7 @@ extension AppDelegate {
                 let watch = Task { @MainActor in
                     while !Task.isCancelled { if firstPreview == nil, st.livePreview != nil { firstPreview = Date().timeIntervalSince(t0) }; try? await Task.sleep(for: .milliseconds(300)) }
                 }
-                let made = await st.generate(prompt: ip, aspect: .wide, quality: args.contains("--image-hd") ? .high : .standard, count: 1)
+                let made = await st.generate(prompt: ip, aspect: val("--image-aspect") == "square" ? .square : .wide, quality: args.contains("--image-hd") ? .high : .standard, count: 1)
                 watch.cancel()
                 log += "image: \(im.selected.name) \(made.map { "\($0.path) \($0.width)x\($0.height)" }.joined(separator: ", ")) \(Int(Date().timeIntervalSince(t0)))s est=\(Int(st.estimateSeconds))s first-preview=\(firstPreview.map { String(format: "%.1fs", $0) } ?? "none") err=\(st.error ?? "-")\n"
                 // 测试画的图不留在用户的作品里

@@ -98,6 +98,13 @@ final class Renderer: @unchecked Sendable {
             img = f.outputImage ?? img
         }
 
+        // 1b. 去朦胧 (局部): 暗通道估计每个地方有多少雾 (远处、天边多, 近处清楚的地方几乎没有), 有雾的地方多去一点.
+        //     Lightroom 的去朦胧也是按区域的; 整张图统一抬黑点和它差得远 (实测)
+        let dehaze = v("Dehaze") / 100
+        if dehaze > 0 && LUT.tv("dehaze.local") > 0 {
+            img = localDehaze(img, amount: dehaze, long: long)
+        }
+
         // 2. 颜色 / 色调 LUT
         if LUT.needed(settings) {
             let f = CIFilter.colorCubeWithColorSpace()
@@ -151,6 +158,26 @@ final class Renderer: @unchecked Sendable {
             img = mono.applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: img]).cropped(to: extent)
         }
         return img
+    }
+
+    /// 局部去朦胧: 雾 = 暗通道 (RGB 最小值, 取局部最小再模糊) × 强度; 结果 = (原图 - 雾) / (1 - 雾)
+    private func localDehaze(_ img: CIImage, amount: Double, long: CGFloat) -> CIImage {
+        let extent = img.extent
+        let k = min(0.85, amount * LUT.tv("dehaze.lk"))
+        let radius = Float(max(1, long * LUT.tv("dehaze.radius")))
+        var dark = img.applyingFilter("CIMinimumComponent")
+        dark = dark.clampedToExtent().applyingFilter("CIMorphologyMinimum", parameters: [kCIInputRadiusKey: radius])
+        dark = dark.applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: radius * 2]).cropped(to: extent)
+        let haze = dark.applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: k, y: 0, z: 0, w: 0),
+            "inputBVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1)])
+        let oneMinus = haze.applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": CIVector(x: -1, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: 0, y: -1, z: 0, w: 0),
+            "inputBVector": CIVector(x: 0, y: 0, z: -1, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+            "inputBiasVector": CIVector(x: 1, y: 1, z: 1, w: 0)])
+        let num = haze.applyingFilter("CISubtractBlendMode", parameters: [kCIInputBackgroundImageKey: img])
+        let out = oneMinus.applyingFilter("CIDivideBlendMode", parameters: [kCIInputBackgroundImageKey: num])
+        return out.applyingFilter("CIColorClamp").cropped(to: extent)
     }
 
     /// 暗角系数图: 每个点的亮度倍数 (线性). 形状来自 Lightroom 渲染的对比测量:
@@ -385,9 +412,14 @@ enum LUT {
         "hsl.hue": 35,          // HSL 色相每单位转多少度
         "hsl.lumSat": 1,        // 1 = 明亮度只对有颜色的像素起作用 (灰的几乎不动)
         "dehaze.k": 0.10,       // 去朦胧: 黑点往上抬多少
-        "dehaze.sat": 0.2,      // 去朦胧: 加多少饱和度
+        "dehaze.sat": 0,        // 去朦胧: 加多少饱和度 (按区域去朦胧时不用另外加, 实测)
+        "dehaze.local": 1,      // 1 = 按区域去朦胧 (暗通道, 和 Lightroom 差距 6.7 -> 5.0), 0 = 整张图抬黑点
+        "dehaze.lk": 0.9,       // 按区域去朦胧的力度
+        "dehaze.radius": 0.01,  // 暗通道的范围 (占长边的比例)
         "vib.pow": 1,           // 自然饱和度: 已经很鲜艳的颜色少加多少 ((1 - 饱和度) 的次方, 越小越接近一视同仁)
         "vib.k": 0.9,           // 自然饱和度的力度
+        "order.colorFirst": 0,  // 1 = 先做颜色 (HSL / 饱和度) 再做色调曲线
+        "sat.mode": 0,          // 1 = 饱和度以亮度为中心放大 (亮度不变), 0 = 在 HSL 里乘
     ]
     @inline(__always) static func tv(_ k: String) -> Double { tune[k] ?? tuneDefaults[k] ?? 0 }
 
@@ -396,6 +428,7 @@ enum LUT {
         let toneRatio = tv("tone.ratio"), toneRatioDown = tv("tone.ratioDown"), hslWidth = tv("hsl.width"), hslSat = tv("hsl.sat"), hslLum = tv("hsl.lum")
         let hslHue = tv("hsl.hue"), hslLumSat = tv("hsl.lumSat"), dehazeK = tv("dehaze.k"), dehazeSat = tv("dehaze.sat")
         let vibPow = tv("vib.pow"), vibK = tv("vib.k")
+        let colorFirst = tv("order.colorFirst") > 0, satMode = tv("sat.mode"), dehazeLocal = tv("dehaze.local") > 0
         let n = size
         var data = [Float](repeating: 0, count: n * n * n * 4)
         let temp = v("IncrementalTemperature"), tint = v("IncrementalTint")
@@ -420,6 +453,54 @@ enum LUT {
             return i >= curveN ? curve[curveN] : curve[i] * (1 - f) + curve[i + 1] * f
         }
 
+        // 色调曲线 (作用在亮度上, 保持色相)
+        func tone(_ r: inout Double, _ g: inout Double, _ b: inout Double) {
+            let L = lum(r, g, b)
+            let dL = applyCurve(L) - L
+            let ratio = dL > 0 ? toneRatio : toneRatioDown
+            if ratio > 0 && L > 0.002 {
+                // 按比例放大 / 缩小 (保持饱和度) 和加同样的亮度按 ratio 混合
+                let k = (L + dL) / L
+                r = (1 - ratio) * (r + dL) + ratio * r * k
+                g = (1 - ratio) * (g + dL) + ratio * g * k
+                b = (1 - ratio) * (b + dL) + ratio * b * k
+            } else {
+                r += dL; g += dL; b += dL
+            }
+            r = min(1, max(0, r)); g = min(1, max(0, g)); b = min(1, max(0, b))
+        }
+        // HSL / 自然饱和度 / 饱和度
+        func color(_ r: inout Double, _ g: inout Double, _ b: inout Double) {
+            var (h, sl, l) = rgbToHsl(r, g, b)
+            if hasHSL && sl > 0.001 {
+                var dh = 0.0, ds = 0.0, dl = 0.0
+                for (i, c) in Params.colors.enumerated() {
+                    var dist = abs(h - c.hue)
+                    if dist > 180 { dist = 360 - dist }
+                    let w = max(0, 1 - dist / hslWidth)
+                    if w > 0 { dh += w * hueAdj[i]; ds += w * satAdj[i]; dl += w * lumAdj[i] }
+                }
+                h = (h + dh * hslHue + 360).truncatingRemainder(dividingBy: 360)
+                sl *= max(0, 1 + ds * hslSat)
+                l += dl * hslLum * (hslLumSat > 0 ? min(1, sl * 2) : 1) * (1 - abs(2 * l - 1) * 0.5)
+            }
+            var f = 1.0   // 自然饱和度 / 饱和度 / 去朦胧 合起来的饱和度倍数
+            if vib != 0 { f *= max(0, 1 + vib * (vib > 0 ? pow(max(0, 1 - sl), vibPow) * vibK : 0.8)) }
+            if sat != 0 { f *= max(0, 1 + sat) }
+            if dehaze > 0 { f *= 1 + dehaze * dehazeSat }
+            if satMode > 0 {
+                // 先做 HSL, 再以亮度为中心放大颜色 (亮度不变, 暗的颜色也能变浓)
+                sl = min(1, max(0, sl)); l = min(1, max(0, l))
+                (r, g, b) = hslToRgb(h, sl, l)
+                let Y = lum(r, g, b)
+                r = Y + (r - Y) * f; g = Y + (g - Y) * f; b = Y + (b - Y) * f
+                r = min(1, max(0, r)); g = min(1, max(0, g)); b = min(1, max(0, b))
+            } else {
+                sl = min(1, max(0, sl * f)); l = min(1, max(0, l))
+                (r, g, b) = hslToRgb(h, sl, l)
+            }
+        }
+
         var idx = 0
         for bi in 0..<n {
             for gi in 0..<n {
@@ -437,7 +518,7 @@ enum LUT {
                     }
 
                     // 去朦胧
-                    if dehaze > 0 {
+                    if dehaze > 0 && !dehazeLocal {
                         let d = min(0.6, dehazeK * dehaze)
                         r = (r - d) / (1 - d); g = (g - d) / (1 - d); b = (b - d) / (1 - d)
                     } else if dehaze < 0 {
@@ -445,42 +526,7 @@ enum LUT {
                         r = r * (1 - d) + 0.78 * d; g = g * (1 - d) + 0.78 * d; b = b * (1 - d) + 0.80 * d
                     }
 
-                    // 色调曲线 (作用在亮度上, 保持色相)
-                    let L = lum(r, g, b)
-                    let dL = applyCurve(L) - L
-                    let ratio = dL > 0 ? toneRatio : toneRatioDown
-                    if ratio > 0 && L > 0.002 {
-                        // 按比例放大 / 缩小 (保持饱和度) 和加同样的亮度按 toneRatio 混合
-                        let k = (L + dL) / L
-                        r = (1 - ratio) * (r + dL) + ratio * r * k
-                        g = (1 - ratio) * (g + dL) + ratio * g * k
-                        b = (1 - ratio) * (b + dL) + ratio * b * k
-                    } else {
-                        r += dL; g += dL; b += dL
-                    }
-                    r = min(1, max(0, r)); g = min(1, max(0, g)); b = min(1, max(0, b))
-
-                    // HSL / 饱和度
-                    var (h, sl, l) = rgbToHsl(r, g, b)
-                    if hasHSL && sl > 0.001 {
-                        var dh = 0.0, ds = 0.0, dl = 0.0
-                        for (i, c) in Params.colors.enumerated() {
-                            var dist = abs(h - c.hue)
-                            if dist > 180 { dist = 360 - dist }
-                            let w = max(0, 1 - dist / hslWidth)
-                            if w > 0 {
-                                dh += w * hueAdj[i]; ds += w * satAdj[i]; dl += w * lumAdj[i]
-                            }
-                        }
-                        h = (h + dh * hslHue + 360).truncatingRemainder(dividingBy: 360)
-                        sl *= max(0, 1 + ds * hslSat)
-                        l += dl * hslLum * (hslLumSat > 0 ? min(1, sl * 2) : 1) * (1 - abs(2 * l - 1) * 0.5)
-                    }
-                    if vib != 0 { sl *= max(0, 1 + vib * (vib > 0 ? pow(max(0, 1 - sl), vibPow) * vibK : 0.8)) }
-                    if sat != 0 { sl *= max(0, 1 + sat) }
-                    if dehaze > 0 { sl *= 1 + dehaze * dehazeSat }
-                    sl = min(1, max(0, sl)); l = min(1, max(0, l))
-                    (r, g, b) = hslToRgb(h, sl, l)
+                    if colorFirst { color(&r, &g, &b); tone(&r, &g, &b) } else { tone(&r, &g, &b); color(&r, &g, &b) }
 
                     // 颜色分级 (阴影/高光上色)
                     if shSat > 0 || hiSat > 0 {
