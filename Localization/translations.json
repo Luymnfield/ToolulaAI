@@ -5970,5 +5970,9 @@
  "等照片加载：%lld/%lld": [
   "Waiting for photos to load: %lld/%lld",
   "Warte auf Fotos: %lld/%lld"
+ ],
+ "整体提亮一点（曝光 +0.15）": [
+  "slightly brighter overall (Exposure +0.15)",
+  "insgesamt etwas heller (Belichtung +0,15)"
  ]
 }

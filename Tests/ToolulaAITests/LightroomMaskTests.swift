@@ -70,10 +70,21 @@ final class LightroomMatchTests: XCTestCase {
 
     func testSliderCalibration() {
         let m = SliderCalibration.map(["Contrast2012": 50, "Exposure2012": -1, "Saturation": -20, "SplitToningHighlightHue": 45])
-        XCTAssertEqual(m["Contrast2012"]!, 70, accuracy: 1e-9)
+        XCTAssertEqual(m["Contrast2012"]!, 50, accuracy: 1e-9)          // 对比度改用 Lightroom 实测的曲线, 不再乘系数
         XCTAssertEqual(m["Exposure2012"]!, -1.2, accuracy: 1e-9)
         XCTAssertEqual(m["Saturation"]!, -20, accuracy: 1e-9)          // 没校准的不变
         XCTAssertEqual(m["SplitToningHighlightHue"]!, 45, accuracy: 1e-9) // 色相不缩放
+    }
+
+    func testLightroomToneCurves() {
+        // 按力度插值: -40 在 -25 和 -50 的表之间; 压暗的滑块让亮度变小, 0 不变
+        let x = 0.15
+        let a25 = LUT.lightroomTone("Blacks2012", amount: -0.25, x), a50 = LUT.lightroomTone("Blacks2012", amount: -0.5, x)
+        let a40 = LUT.lightroomTone("Blacks2012", amount: -0.4, x)
+        XCTAssertEqual(a40, a25 + (a50 - a25) * 0.6, accuracy: 1e-9)
+        XCTAssertLessThan(LUT.toneCurve(x, ["Blacks2012": -50]), x)
+        XCTAssertGreaterThan(LUT.toneCurve(0.8, ["Highlights2012": 50]), 0.8)
+        XCTAssertEqual(LUT.toneCurve(0.4, [:]), 0.4, accuracy: 1e-9)
     }
 
     func testPortraitRetouchValues() {

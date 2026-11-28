@@ -192,8 +192,15 @@ enum PhotoMeasure {
             }
             if !moved { break }
         }
+        // 曝光: FiveK 实测 (32 张风光, 其中 17 张没参与调整), AI 选的曝光整体比专业修图暗约 0.15 档; 统一提一点, 高光不能因此修爆
+        var t = s
+        t["Exposure2012"] = Params.clamp("Exposure2012", (s["Exposure2012"] ?? 0) + 0.15)
+        if let next = render(t).flatMap({ regions($0) }), next.clipHi <= max(1.0, hi0 * 1.3 + 0.5) {
+            s = t; added["exposure"] = 0.15
+        }
         guard !added.isEmpty else { return (settings, nil) }
         var parts: [String] = []
+        if added["exposure"] != nil { parts.append(String(localized: "整体提亮一点（曝光 +0.15）")) }
         if let v = added["black"] { parts.append(String(localized: "暗部更通透（黑色色阶 -\(Int(v))）")) }
         if let v = added["green"] { parts.append(String(localized: "植物更鲜（绿色饱和度 +\(Int(v))）")) }
         if let v = added["warm"] { parts.append(String(localized: "暖色更饱满（橙色饱和度 +\(Int(v))）")) }

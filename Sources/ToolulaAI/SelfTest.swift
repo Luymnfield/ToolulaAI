@@ -966,6 +966,9 @@ extension AppDelegate {
         guard let d = try? Data(contentsOf: spec), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
               let raw = j["raw"] as? String, let renders = j["renders"] as? [[String: Any]] else { print("bad spec"); return }
         let r = Renderer.shared
+        // 可选: 临时替换色调表和系数, 不用重新编译就能试不同的校准
+        if let t = j["tables"] as? [String: [Double]] { for (k, v) in t { LUT.lightroomToneTable[k] = v } }
+        if let t = j["tune"] as? [String: Double] { LUT.tune = t }
         var bases: [String: CIImage] = [:]
         for item in renders {
             let lk = item["look"] as? [String: Double] ?? [:]

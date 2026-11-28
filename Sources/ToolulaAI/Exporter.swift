@@ -201,6 +201,9 @@ enum Exporter {
         var extra: [String: String] = [:]
         let rawNotDNG = job.isRaw && job.url.pathExtension.lowercased() != "dng"
         if job.isRaw {
+            // 配置文件写明 Adobe Standard: Leonix 的 RAW 起点按它校准. 不写的话 Lightroom 用自己的默认 (新版是 Adobe Color),
+            // 或者 DNG 里原来记的旧配置文件, 起点就和 Leonix 里看到的不一样了
+            extra["CameraProfile"] = "Adobe Standard"
             // RAW 的白平衡在 Lightroom 里是开尔文绝对值: 用相机记录的白平衡 (系统 RAW 解码读出) 换算
             let inc = s["IncrementalTemperature"] ?? 0, incT = s["IncrementalTint"] ?? 0
             s["IncrementalTemperature"] = nil
