@@ -7,6 +7,7 @@ enum EditorApp: String, CaseIterable, Identifiable {
     case lightroom = "Lightroom Classic"
     case photoshop = "Photoshop"
     case luminar = "Luminar Neo"
+    case toolula = "Toolula Image"
     var id: String { rawValue }
 
     var bundleIds: [String] {
@@ -14,6 +15,7 @@ enum EditorApp: String, CaseIterable, Identifiable {
         case .lightroom: return ["com.adobe.LightroomClassicCC7"]
         case .photoshop: return ["com.adobe.Photoshop"]
         case .luminar: return ["com.skylum.luminarneo", "com.skylum.LuminarNeo", "com.skylum.luminar-neo", "com.skylum.luminarneo.mas"]
+        case .toolula: return ["com.toolula.image"]
         }
     }
 
@@ -22,6 +24,7 @@ enum EditorApp: String, CaseIterable, Identifiable {
         case .lightroom: return "Lightroom Classic"
         case .photoshop: return "Adobe Photoshop"
         case .luminar: return "Luminar Neo"
+        case .toolula: return "Toolula Image"
         }
     }
 
@@ -68,6 +71,35 @@ enum Integrations {
         cfg.activates = true
         NSWorkspace.shared.open(files, withApplicationAt: appURL, configuration: cfg)
         return true
+    }
+
+    // MARK: Toolula Image: 原片 + 参数 (不复制、不改原片)
+
+    /// Toolula Image 自带的命令行 (App 里的同一个程序, 不开窗口)
+    static var toolulaCLI: URL? {
+        guard let app = EditorApp.toolula.url else { return nil }
+        let exe = app.appendingPathComponent("Contents/MacOS/toolula-image")
+        return FileManager.default.isExecutableFile(atPath: exe.path) ? exe : nil
+    }
+
+    /// 把一张照片的调色交给 Toolula Image, 返回要在那边打开的文件.
+    /// 只有全局调色: 参数写进 Toolula Image 自己的修图记录 (原片不动, 那边还能继续调).
+    /// 有局部调整 / 人像精修 / AI 消除: 它的参数表达不了, 发修好的 16 位 TIFF.
+    static func prepareForToolula(_ job: Exporter.Job, folder: URL) -> (URL?, String?) {
+        guard !job.retouched, let cli = toolulaCLI else { return renderTIFF(job, to: folder) }
+        let tmp = AIBridge.workDir.appendingPathComponent("ti_\(UUID().uuidString.prefix(6)).xmp")
+        try? FileManager.default.createDirectory(at: AIBridge.workDir, withIntermediateDirectories: true)
+        // 色温 / 色调保持相对值 (IncrementalTemperature), Toolula Image 按相对值读
+        do { try Exporter.xmp(job.settings).write(to: tmp, atomically: true, encoding: .utf8) } catch {
+            return (nil, String(localized: "写入失败：\(error.localizedDescription)"))
+        }
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        var args = ["apply", job.url.path, "--xmp", tmp.path, "--fresh"]
+        if job.stars > 0 { args += ["--rating", String(job.stars)] }
+        if !job.keywords.isEmpty { args += ["--keywords", job.keywords.joined(separator: ",")] }
+        let (code, out) = Exporter.shell(cli.path, args)
+        if code != 0 { return (nil, String(localized: "写入参数失败：\(out)")) }
+        return (job.url, nil)
     }
 
     // MARK: Luminar Neo: 全尺寸 16 位 TIFF
@@ -196,6 +228,31 @@ extension Store {
         }
     }
 
+    /// Toolula Image: 原片不动, 把调色参数交给它 (在那边还能继续调); 有像素级修改的发修好的 16 位 TIFF
+    func sendToToolula() {
+        let items = selectedItems
+        guard !items.isEmpty, !working else { return }
+        guard EditorApp.toolula.installed else { alert = String(localized: "没有找到 Toolula Image。安装后这里会自动连接。"); return }
+        let jobs = self.jobs(items)
+        recordForLearning(items)
+        let folder = Integrations.stampFolder("Toolula Image")
+        working = true
+        Task {
+            var outs: [URL] = [], errors: [String] = []
+            for (i, job) in jobs.enumerated() {
+                status = String(localized: "准备发送到 Toolula Image \(i + 1)/\(jobs.count)")
+                let (u, e) = await Task.detached { Integrations.prepareForToolula(job, folder: folder) }.value
+                if let u { outs.append(u) }
+                if let e { errors.append(e) }
+            }
+            working = false
+            if Integrations.open(outs, with: .toolula) {
+                status = String(localized: "已发送 \(outs.count) 张到 Toolula Image")
+            }
+            if !errors.isEmpty { alert = errors.joined(separator: "\n") }
+        }
+    }
+
     func exportLUT() {
         guard let item = current else { return }
         let name = "Leonix " + (item.url.deletingPathExtension().lastPathComponent)
@@ -243,6 +300,7 @@ extension Store {
         case "lightroom": app = .lightroom
         case "photoshop": app = .photoshop
         case "luminar": app = .luminar
+        case "toolula": app = .toolula
         default: return ""
         }
         guard app.installed else { return String(localized: "没有安装 \(app.rawValue)，没有发送。") }
@@ -257,6 +315,15 @@ extension Store {
         let items = photos.filter { wanted.contains($0.url.standardizedFileURL) && $0.ai != nil }
         guard !items.isEmpty else { return String(localized: "没有修好的照片可以发送") }
         let jobs = self.jobs(items)
+        if app == .toolula {
+            let folder = Integrations.stampFolder(app.rawValue)
+            var outs: [URL] = []
+            for job in jobs {
+                if let u = await Task.detached(operation: { Integrations.prepareForToolula(job, folder: folder).0 }).value { outs.append(u) }
+            }
+            _ = Integrations.open(outs, with: app)
+            return String(localized: "已发送 \(outs.count) 张到 \(app.rawValue)")
+        }
         let folder = Integrations.stampFolder(app.rawValue)
         var outs: [URL] = []
         for job in jobs {
@@ -328,6 +395,7 @@ extension EditorApp {
         case .lightroom: return installed ? "Lightroom Classic（可调参数）" : "Lightroom Classic（未安装）"
         case .photoshop: return installed ? "Photoshop（Camera Raw，可调参数）" : "Photoshop（未安装）"
         case .luminar: return installed ? "Luminar Neo（调好色的 16 位 TIFF）" : "Luminar Neo（未安装）"
+        case .toolula: return installed ? "Toolula Image（可调参数）" : "Toolula Image（未安装）"
         }
     }
 
@@ -336,6 +404,7 @@ extension EditorApp {
         case .lightroom: return "Lightroom"
         case .photoshop: return "Photoshop"
         case .luminar: return "Luminar Neo"
+        case .toolula: return "Toolula Image"
         }
     }
 
@@ -344,6 +413,7 @@ extension EditorApp {
         case .lightroom: return URL(string: "https://www.adobe.com/products/photoshop-lightroom-classic.html")!
         case .photoshop: return URL(string: "https://www.adobe.com/products/photoshop.html")!
         case .luminar: return URL(string: "https://skylum.com/luminar")!
+        case .toolula: return URL(string: "https://toolula.com/apps")!
         }
     }
 }
@@ -354,6 +424,7 @@ extension Store {
         case .lightroom: sendToLightroom()
         case .photoshop: sendToPhotoshop()
         case .luminar: sendToLuminar()
+        case .toolula: sendToToolula()
         }
     }
 }

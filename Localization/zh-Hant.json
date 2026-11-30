@@ -1494,5 +1494,11 @@
  "（超过 %lld 秒，已停止）": "（超過 %lld 秒，已停止）",
  "（输出太长，已截断，共 %lld 字）": "（輸出太長，已截斷，共 %lld 字）",
  "（返回了一张图片）": "（回傳了一張圖片）",
- "，": "，"
+ "，": "，",
+ "Toolula Image（可调参数）": "Toolula Image（可調參數）",
+ "Toolula Image（未安装）": "Toolula Image（未安裝）",
+ "发送到 Toolula Image": "傳送到 Toolula Image",
+ "没有找到 Toolula Image。安装后这里会自动连接。": "找不到 Toolula Image。安裝後這裡會自動連接。",
+ "准备发送到 Toolula Image %lld/%lld": "準備傳送到 Toolula Image %1$lld/%2$lld",
+ "已发送 %lld 张到 Toolula Image": "已傳送 %lld 張到 Toolula Image"
 }

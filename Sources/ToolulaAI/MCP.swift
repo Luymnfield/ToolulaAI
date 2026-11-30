@@ -370,7 +370,21 @@ final class MCPManager: ObservableObject {
         NSWorkspace.shared.open(Self.file)
     }
 
+    /// Toolula Image 装了就自动接上它自带的 MCP 服务 (修图、导出照片的工具).
+    /// 只自动加一次: 用户删掉以后不再加回来
+    private func connectToolulaImage() {
+        #if !TOOLULA_SELFTEST
+        let key = "mcp.toolulaImage.added"
+        guard !UserDefaults.standard.bool(forKey: key), let cli = Integrations.toolulaCLI else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        guard !config.mcpServers.values.contains(where: { $0.command == cli.path }) else { return }
+        config.mcpServers["Toolula Image"] = MCPServerConfig(command: cli.path, args: ["mcp"])
+        save()
+        #endif
+    }
+
     func startAll() {
+        connectToolulaImage()
         for n in names where config.mcpServers[n]?.disabled != true { start(n) }
     }
 

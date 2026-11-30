@@ -173,6 +173,7 @@ struct ToolulaAIApp: App {
                 Button("发送到 Lightroom") { store.sendToLightroom() }
                 Button("发送到 Photoshop（Camera Raw）") { store.sendToPhotoshop() }
                 Button("发送到 Luminar Neo（16 位 TIFF）") { store.sendToLuminar() }
+                Button("发送到 Toolula Image") { store.sendToToolula() }
                 Divider()
                 Button("存成 Lightroom / Photoshop 预设…") { store.savePresetForAdobe() }
                 Button("导出 LUT…") { store.exportLUT() }

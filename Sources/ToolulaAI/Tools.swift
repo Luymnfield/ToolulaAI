@@ -67,7 +67,7 @@ enum Tools {
         if photo {
             defs.append(fn("photo_edit", "修已有的照片：AI 调色并导出 JPEG，原片不变",
                            ["paths": ["type": "array", "items": ["type": "string"]], "style": described("如 日系清新"), "export_folder": str,
-                            "open_in": choice(["none", "lightroom", "photoshop", "luminar"])], ["paths", "style"]))
+                            "open_in": choice(["none", "lightroom", "photoshop", "luminar", "toolula"])], ["paths", "style"]))
         }
         if ComfyEngine.installed {
             defs.append(fn("generate_video", "生成带声音的视频（10~60 分钟，会先问用户）。英文提示词，可加一行 Audio: 声音",
