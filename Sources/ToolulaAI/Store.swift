@@ -395,7 +395,7 @@ final class Store: ObservableObject {
             if let m = self.measureForAI(base: base, settings: current, patches: patches, portrait: portrait0, cache: cache) { req["measure"] = m }
             if let h = StylePicks.hint(scene: scene) { req["picks_hint"] = h }
             req["scene"] = scene
-            req["taste_by_app"] = true   // 习惯由 Leonix 在最后按学到的量调整 (不写进提示, 免得算两次)
+            req["taste_by_app"] = true   // 习惯由 Toolula Core 在最后按学到的量调整 (不写进提示, 免得算两次)
             let r = AIBridge.run("analyze", image: img, reference: ref, request: req)
             if let e = r.error { return ([:], "", e, nil, scene) }
             var s = AIBridge.settings(from: r)
@@ -475,7 +475,7 @@ final class Store: ObservableObject {
         return true
     }
 
-    /// 在当前效果上量曝光、过曝、偏色、肤色, 交给 AI (Leonix 量得比模型看缩略图准)
+    /// 在当前效果上量曝光、过曝、偏色、肤色, 交给 AI (Toolula Core 量得比模型看缩略图准)
     nonisolated func measureForAI(base: CIImage, settings: Settings, patches: [RetouchPatch], portrait: PortraitRetouch, cache: MaskCache) -> [String: Any]? {
         let r = Renderer.shared
         let small = r.scale(base, maxSide: PhotoMeasure.side * 2)
@@ -594,7 +594,7 @@ final class Store: ObservableObject {
         guard let item = current else { return }
         let l = LocalAdjustment(area: area)
         item.locals.append(l)
-        // 只在 Lightroom 里生效的区域: Leonix 里找不到也留着 (发送到 Lightroom 时由它的 AI 蒙版做)
+        // 只在 Lightroom 里生效的区域: Toolula Core 里找不到也留着 (发送到 Lightroom 时由它的 AI 蒙版做)
         if MaskKind.lightroomOnly.contains(area) { return }
         // 先确认能找到这个区域
         if let base = item.previewBase {
@@ -699,7 +699,7 @@ final class Store: ObservableObject {
             }
     }
 
-    /// 在 Leonix 里预览某个方案 (之后可以继续微调, 或发送到别的软件)
+    /// 在 Toolula Core 里预览某个方案 (之后可以继续微调, 或发送到别的软件)
     func applyPlan(_ plan: PhotoPlan, to item: PhotoItem) {
         let before = item.settings
         item.applyAI(plan.settings, analysis: "【\(plan.name)】\(plan.why)")

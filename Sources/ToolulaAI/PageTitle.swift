@@ -23,7 +23,7 @@ struct PageTitle: ViewModifier {
 
     var title: String {
         switch section {
-        case .home: return "Leonix"
+        case .home: return "Toolula Core"
         case .chat:
             if let c = chat.current, !c.title.isEmpty { return c.title }
             return String(localized: "新对话")

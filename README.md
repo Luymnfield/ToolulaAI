@@ -1,12 +1,12 @@
-# Leonix
+# Toolula Core
 
 A local-first AI assistant for the Mac. You can run it entirely on your own machine with local models, or connect cloud models when you want them.
 
-Leonix was previously called Toolula AI. Updating keeps all your data, which stays in `~/Toolula`.
+Toolula Core was previously called Leonix (and before that, Toolula AI). Updating keeps all your data, which stays in `~/Toolula`.
 
-Leonix is a native SwiftUI app for **macOS 14 or later on Apple Silicon** (M1 and newer). Its interface is available in English, Simplified and Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese and Russian.
+Toolula Core is a native SwiftUI app for **macOS 14 or later on Apple Silicon** (M1 and newer). Its interface is available in English, Simplified and Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese and Russian.
 
-![Leonix home](docs/screenshots/home.png)
+![Toolula Core home](docs/screenshots/home.png)
 
 | Photo editing | Video |
 |---|---|
@@ -37,20 +37,20 @@ Leonix is a native SwiftUI app for **macOS 14 or later on Apple Silicon** (M1 an
 - **Models**: manage local MLX models and connect providers:
   - Local servers: LM Studio and Ollama.
   - Cloud APIs: OpenAI, Anthropic Claude, Google Gemini, DeepSeek, OpenRouter, Groq and Mistral.
-- **System integration**: Finder Services menu ("Summarize / Edit / Make a Video with Leonix", "Ask Leonix"), Shortcuts actions, a desktop widget and a command palette (⌘K).
+- **System integration**: Finder Services menu ("Summarize / Edit / Make a Video with Toolula Core", "Ask Toolula Core"), Shortcuts actions, a desktop widget and a command palette (⌘K).
 
 ## Download and install
 
-1. Download `Leonix-<version>.dmg` from the [latest release](../../releases/latest).
-2. Open the DMG and drag **Leonix** into **Applications**.
+1. Download `ToolulaCore-<version>.dmg` from the [latest release](../../releases/latest).
+2. Open the DMG and drag **Toolula Core** into **Applications**.
 3. Open the app for the first time. It is not notarized by Apple, so macOS will block it:
    - Open **System Settings → Privacy & Security**.
-   - Scroll down and click **Open Anyway** next to "Leonix".
+   - Scroll down and click **Open Anyway** next to "Toolula Core".
    - On macOS 14 you can also right-click the app and choose **Open**.
 
    If macOS says the app is "damaged", run this once in Terminal:
    ```
-   xattr -dr com.apple.quarantine "/Applications/Leonix.app"
+   xattr -dr com.apple.quarantine "/Applications/Toolula Core.app"
    ```
 4. The setup wizard guides you through choosing models. Local models need a lot of memory: 16 GB of RAM is the minimum, and 32 GB or more is recommended. Cloud providers need an API key.
 
@@ -62,10 +62,10 @@ Optional:
 ## Build from source
 
 ```
-./build_app.sh             # release build -> build/Leonix.app (warns about missing translations)
-./build_app.sh --selftest  # self-test build -> build/selftest/Leonix.app (adds --snapshot and other switches, see Sources/ToolulaAI/SelfTest.swift)
+./build_app.sh             # release build -> build/Toolula Core.app (warns about missing translations)
+./build_app.sh --selftest  # self-test build -> build/selftest/Toolula Core.app (adds --snapshot and other switches, see Sources/ToolulaAI/SelfTest.swift)
 scripts/install.sh         # install the release build to /Applications and re-register it
-scripts/make_dmg.sh        # package build/Leonix.app as build/Leonix-<version>.dmg
+scripts/make_dmg.sh        # package build/Toolula Core.app as build/ToolulaCore-<version>.dmg
 ```
 
 The build is signed with a local certificate called "Toolula Local Signing", which is kept in the Keychain and is not part of this repository. A stable signature means that macOS permissions such as Accessibility survive rebuilds. If the certificate is missing, the app is signed ad hoc.
@@ -93,6 +93,6 @@ Regression results go to `regress-results/<timestamp>/summary.md`, which is not 
 
 ## License
 
-Leonix is licensed under the [Apache License 2.0](LICENSE). The Leonix name, logos and app icons are not covered by the license, and neither is the Lightroom plugin, which lives in a separate repository.
+Toolula Core is licensed under the [Apache License 2.0](LICENSE). The Toolula Core name, logos and app icons are not covered by the license, and neither is the Lightroom plugin, which lives in a separate repository.
 
-The engines and models Leonix downloads at run time (llama.cpp, ComfyUI, the chat, image and video models …) keep their own licenses. Some models limit commercial use: Qwen-Image 2.1 is for non-commercial use only, and MiniMax-H3 has its own community license. [NOTICE](NOTICE) lists them all.
+The engines and models Toolula Core downloads at run time (llama.cpp, ComfyUI, the chat, image and video models …) keep their own licenses. Some models limit commercial use: Qwen-Image 2.1 is for non-commercial use only, and MiniMax-H3 has its own community license. [NOTICE](NOTICE) lists them all.
