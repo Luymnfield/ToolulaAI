@@ -1495,10 +1495,10 @@
  "（输出太长，已截断，共 %lld 字）": "（出力が長すぎるため切り詰めました。全 %lld 文字）",
  "（返回了一张图片）": "（画像が返されました）",
  "，": "、",
- "Toolula Image（可调参数）": "Toolula Image（設定を編集可能）",
- "Toolula Image（未安装）": "Toolula Image（未インストール）",
- "发送到 Toolula Image": "Toolula Image に送る",
- "没有找到 Toolula Image。安装后这里会自动连接。": "Toolula Image が見つかりません。インストールすると自動的に接続されます。",
- "准备发送到 Toolula Image %lld/%lld": "Toolula Image への送信を準備中 %1$lld/%2$lld",
- "已发送 %lld 张到 Toolula Image": "%lld 枚を Toolula Image に送りました"
+ "Toolula Luma（可调参数）": "Toolula Luma（設定を編集可能）",
+ "Toolula Luma（未安装）": "Toolula Luma（未インストール）",
+ "发送到 Toolula Luma": "Toolula Luma に送る",
+ "没有找到 Toolula Luma。安装后这里会自动连接。": "Toolula Luma が見つかりません。インストールすると自動的に接続されます。",
+ "准备发送到 Toolula Luma %lld/%lld": "Toolula Luma への送信を準備中 %1$lld/%2$lld",
+ "已发送 %lld 张到 Toolula Luma": "%lld 枚を Toolula Luma に送りました"
 }

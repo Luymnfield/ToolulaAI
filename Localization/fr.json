@@ -1495,10 +1495,10 @@
  "（输出太长，已截断，共 %lld 字）": "(sortie trop longue, tronquée ; %lld caractères au total)",
  "（返回了一张图片）": "(a renvoyé une image)",
  "，": ", ",
- "Toolula Image（可调参数）": "Toolula Image (réglages modifiables)",
- "Toolula Image（未安装）": "Toolula Image (non installé)",
- "发送到 Toolula Image": "Envoyer vers Toolula Image",
- "没有找到 Toolula Image。安装后这里会自动连接。": "Toolula Image est introuvable. La connexion se fait automatiquement une fois l’app installée.",
- "准备发送到 Toolula Image %lld/%lld": "Préparation de l’envoi vers Toolula Image %1$lld/%2$lld",
- "已发送 %lld 张到 Toolula Image": "%lld envoyée(s) vers Toolula Image"
+ "Toolula Luma（可调参数）": "Toolula Luma (réglages modifiables)",
+ "Toolula Luma（未安装）": "Toolula Luma (non installé)",
+ "发送到 Toolula Luma": "Envoyer vers Toolula Luma",
+ "没有找到 Toolula Luma。安装后这里会自动连接。": "Toolula Luma est introuvable. La connexion se fait automatiquement une fois l’app installée.",
+ "准备发送到 Toolula Luma %lld/%lld": "Préparation de l’envoi vers Toolula Luma %1$lld/%2$lld",
+ "已发送 %lld 张到 Toolula Luma": "%lld envoyée(s) vers Toolula Luma"
 }

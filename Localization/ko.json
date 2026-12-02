@@ -1495,10 +1495,10 @@
  "（输出太长，已截断，共 %lld 字）": "(출력이 너무 길어 잘렸습니다. 전체 %lld자)",
  "（返回了一张图片）": "(이미지를 반환함)",
  "，": ", ",
- "Toolula Image（可调参数）": "Toolula Image(설정 편집 가능)",
- "Toolula Image（未安装）": "Toolula Image(설치되지 않음)",
- "发送到 Toolula Image": "Toolula Image로 보내기",
- "没有找到 Toolula Image。安装后这里会自动连接。": "Toolula Image를 찾을 수 없습니다. 설치하면 자동으로 연결됩니다.",
- "准备发送到 Toolula Image %lld/%lld": "Toolula Image로 보낼 준비 중 %1$lld/%2$lld",
- "已发送 %lld 张到 Toolula Image": "%lld장을 Toolula Image로 보냈습니다"
+ "Toolula Luma（可调参数）": "Toolula Luma(설정 편집 가능)",
+ "Toolula Luma（未安装）": "Toolula Luma(설치되지 않음)",
+ "发送到 Toolula Luma": "Toolula Luma로 보내기",
+ "没有找到 Toolula Luma。安装后这里会自动连接。": "Toolula Luma를 찾을 수 없습니다. 설치하면 자동으로 연결됩니다.",
+ "准备发送到 Toolula Luma %lld/%lld": "Toolula Luma로 보낼 준비 중 %1$lld/%2$lld",
+ "已发送 %lld 张到 Toolula Luma": "%lld장을 Toolula Luma로 보냈습니다"
 }

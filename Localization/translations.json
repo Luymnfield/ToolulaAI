@@ -5983,28 +5983,28 @@
   "adjusted to your usual habits: ",
   "an deine üblichen Gewohnheiten angepasst: "
  ],
- "Toolula Image（可调参数）": [
-  "Toolula Image (editable settings)",
-  "Toolula Image (bearbeitbare Einstellungen)"
+ "Toolula Luma（可调参数）": [
+  "Toolula Luma (editable settings)",
+  "Toolula Luma (bearbeitbare Einstellungen)"
  ],
- "Toolula Image（未安装）": [
-  "Toolula Image (not installed)",
-  "Toolula Image (nicht installiert)"
+ "Toolula Luma（未安装）": [
+  "Toolula Luma (not installed)",
+  "Toolula Luma (nicht installiert)"
  ],
- "发送到 Toolula Image": [
-  "Send to Toolula Image",
-  "An Toolula Image senden"
+ "发送到 Toolula Luma": [
+  "Send to Toolula Luma",
+  "An Toolula Luma senden"
  ],
- "没有找到 Toolula Image。安装后这里会自动连接。": [
-  "Toolula Image wasn’t found. It connects automatically once installed.",
-  "Toolula Image wurde nicht gefunden. Nach der Installation wird es automatisch verbunden."
+ "没有找到 Toolula Luma。安装后这里会自动连接。": [
+  "Toolula Luma wasn’t found. It connects automatically once installed.",
+  "Toolula Luma wurde nicht gefunden. Nach der Installation wird es automatisch verbunden."
  ],
- "准备发送到 Toolula Image %lld/%lld": [
-  "Preparing to send to Toolula Image %1$lld/%2$lld",
-  "Senden an Toolula Image wird vorbereitet %1$lld/%2$lld"
+ "准备发送到 Toolula Luma %lld/%lld": [
+  "Preparing to send to Toolula Luma %1$lld/%2$lld",
+  "Senden an Toolula Luma wird vorbereitet %1$lld/%2$lld"
  ],
- "已发送 %lld 张到 Toolula Image": [
-  "Sent %lld to Toolula Image",
-  "%lld an Toolula Image gesendet"
+ "已发送 %lld 张到 Toolula Luma": [
+  "Sent %lld to Toolula Luma",
+  "%lld an Toolula Luma gesendet"
  ]
 }
