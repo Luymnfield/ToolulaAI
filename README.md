@@ -1,5 +1,7 @@
 # Toolula Core
 
+https://toolula.com/
+
 A local-first AI assistant for the Mac. You can run it entirely on your own machine with local models, or connect cloud models when you want them.
 
 Toolula Core was previously called Leonix (and before that, Toolula AI). Updating keeps all your data, which stays in `~/Toolula`.
