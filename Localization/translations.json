@@ -6006,5 +6006,25 @@
  "已发送 %lld 张到 Toolula Image": [
   "Sent %lld to Toolula Image",
   "%lld an Toolula Image gesendet"
+ ],
+ "占用 %@": [
+  "%@ on disk",
+  "%@ belegt"
+ ],
+ "删除中…": [
+  "Deleting…",
+  "Wird gelöscht…"
+ ],
+ "删除「%@」？": [
+  "Delete “%@”?",
+  "„%@“ löschen?"
+ ],
+ "移到废纸篓": [
+  "Move to Trash",
+  "In den Papierkorb"
+ ],
+ "会先从内存卸载，再把 %@ 的模型文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。": [
+  "The model is unloaded from memory first, then its %@ of files move to the Trash. Disk space is freed once you empty the Trash. You can download it again any time.",
+  "Das Modell wird zuerst aus dem Speicher entladen, dann werden %@ Dateien in den Papierkorb gelegt. Der Platz wird frei, sobald du den Papierkorb leerst. Du kannst es jederzeit erneut laden."
  ]
 }

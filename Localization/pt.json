@@ -1500,5 +1500,10 @@
  "发送到 Toolula Image": "Enviar para o Toolula Image",
  "没有找到 Toolula Image。安装后这里会自动连接。": "O Toolula Image não foi encontrado. A conexão é automática depois de instalado.",
  "准备发送到 Toolula Image %lld/%lld": "Preparando o envio para o Toolula Image %1$lld/%2$lld",
- "已发送 %lld 张到 Toolula Image": "%lld enviada(s) para o Toolula Image"
+ "已发送 %lld 张到 Toolula Image": "%lld enviada(s) para o Toolula Image",
+ "占用 %@": "%@ no disco",
+ "删除中…": "Excluindo…",
+ "删除「%@」？": "Excluir “%@”?",
+ "移到废纸篓": "Mover para o Lixo",
+ "会先从内存卸载，再把 %@ 的模型文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。": "Primeiro o modelo sai da memória, depois seus arquivos (%@) vão para o Lixo. O espaço é liberado quando você esvazia o Lixo. Você pode baixá-lo de novo quando quiser."
 }
