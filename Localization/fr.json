@@ -1500,5 +1500,10 @@
  "发送到 Toolula Luma": "Envoyer vers Toolula Luma",
  "没有找到 Toolula Luma。安装后这里会自动连接。": "Toolula Luma est introuvable. La connexion se fait automatiquement une fois l’app installée.",
  "准备发送到 Toolula Luma %lld/%lld": "Préparation de l’envoi vers Toolula Luma %1$lld/%2$lld",
- "已发送 %lld 张到 Toolula Luma": "%lld envoyée(s) vers Toolula Luma"
+ "已发送 %lld 张到 Toolula Luma": "%lld envoyée(s) vers Toolula Luma",
+ "占用 %@": "%@ sur le disque",
+ "删除中…": "Suppression…",
+ "删除「%@」？": "Supprimer « %@ » ?",
+ "移到废纸篓": "Placer dans la corbeille",
+ "会先从内存卸载，再把 %@ 的模型文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。": "Le modèle est d’abord retiré de la mémoire, puis ses fichiers (%@) vont à la corbeille. L’espace est libéré quand vous videz la corbeille. Vous pourrez le retélécharger."
 }

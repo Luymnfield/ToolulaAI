@@ -18,7 +18,7 @@ struct ModelsView: View {
             }
         }
         .background(Color(nsColor: .windowBackgroundColor))
-        .onAppear { models.refresh(); VideoModels.shared.scan() }
+        .onAppear { models.refresh(); VideoModels.shared.scan(); ModelFiles.shared.scan() }
     }
 
     // MARK: 顶部: 这台电脑 + 切换
@@ -225,6 +225,8 @@ struct ModelCard<Content: View>: View {
 
 struct ModelRow: View {
     @ObservedObject var models = ModelManager.shared
+    @ObservedObject var files = ModelFiles.shared
+    @State private var confirmDelete = false
     let model: LMModel
 
     var body: some View {
@@ -237,6 +239,7 @@ struct ModelRow: View {
                     if model.isCloud { pill("云端", .orange) }
                     if model.context > 0 { pill("上下文 \(model.context / 1024)K", .gray) }
                     if model.loaded { pill("已加载到内存", .green) }
+                    if let e = files.entries[model.id] { pill("占用 \(SystemInfo.size(e.bytes))", .gray) }
                     if models.fastModel == model.id && models.autoRoute { pill("⚡︎ 快速模型", .yellow) }
                 }
                 if let b = models.bench[model.id], let g = b["gen"] {
@@ -260,6 +263,18 @@ struct ModelRow: View {
                 if model.vision {
                     Button((models.photoModel == model.id ? "✓ 修图模型" : "设为修图模型").locKey) { models.photoModel = model.id }
                         .disabled(models.photoModel == model.id)
+                }
+                if let e = files.entries[model.id] {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        if files.deleting == model.id { HStack(spacing: 4) { ProgressView().controlSize(.mini); Text("删除中…") } }
+                        else { Label("删除", systemImage: "trash") }
+                    }
+                    .disabled(files.deleting != nil)
+                    .confirmationDialog(Text("删除「\(model.displayName)」？"), isPresented: $confirmDelete) {
+                        Button("移到废纸篓", role: .destructive) { files.delete(model) }
+                    } message: {
+                        Text("会先从内存卸载，再把 \(SystemInfo.size(e.bytes)) 的模型文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。")
+                    }
                 }
             }
             .controlSize(.small)

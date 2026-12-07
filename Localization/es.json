@@ -1500,5 +1500,10 @@
  "发送到 Toolula Luma": "Enviar a Toolula Luma",
  "没有找到 Toolula Luma。安装后这里会自动连接。": "No se encontró Toolula Luma. Se conectará automáticamente al instalarlo.",
  "准备发送到 Toolula Luma %lld/%lld": "Preparando el envío a Toolula Luma %1$lld/%2$lld",
- "已发送 %lld 张到 Toolula Luma": "%lld enviada(s) a Toolula Luma"
+ "已发送 %lld 张到 Toolula Luma": "%lld enviada(s) a Toolula Luma",
+ "占用 %@": "%@ en disco",
+ "删除中…": "Eliminando…",
+ "删除「%@」？": "¿Eliminar «%@»?",
+ "移到废纸篓": "Mover a la papelera",
+ "会先从内存卸载，再把 %@ 的模型文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。": "Primero se descarga de la memoria y luego sus archivos (%@) van a la papelera. El espacio se libera al vaciar la papelera. Puedes volver a descargarlo cuando quieras."
 }
