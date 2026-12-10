@@ -428,6 +428,8 @@ final class Inpainter: @unchecked Sendable {
 
     static var dir: URL { AppPaths.models.appendingPathComponent("Retouch") }
     static var compiled: URL { dir.appendingPathComponent("LaMa.mlmodelc") }
+    /// 删除模型文件前先从内存放掉
+    func unload() { lock.withLock { model = nil } }
     static var installed: Bool { FileManager.default.fileExists(atPath: compiled.path) }
     static let files = ["Manifest.json", "Data/com.apple.CoreML/model.mlmodel", "Data/com.apple.CoreML/weights/weight.bin"]
     static let repo = "https://huggingface.co/mlboydaisuke/LaMa-CoreML/resolve/main/LaMa.mlpackage/"

@@ -6026,5 +6026,145 @@
  "会先从内存卸载，再把 %@ 的模型文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。": [
   "The model is unloaded from memory first, then its %@ of files move to the Trash. Disk space is freed once you empty the Trash. You can download it again any time.",
   "Das Modell wird zuerst aus dem Speicher entladen, dann werden %@ Dateien in den Papierkorb gelegt. Der Platz wird frei, sobald du den Papierkorb leerst. Du kannst es jederzeit erneut laden."
+ ],
+ "全部模型（硬盘）": [
+  "All models (disk)",
+  "Alle Modelle (Festplatte)"
+ ],
+ "这台 Mac 上的全部模型": [
+  "All models on this Mac",
+  "Alle Modelle auf diesem Mac"
+ ],
+ "共 %lld 个，占用 %@": [
+  "%lld in total, using %@",
+  "Insgesamt %lld, belegt %@"
+ ],
+ "%lld 个 · %@": [
+  "%lld · %@",
+  "%lld · %@"
+ ],
+ "重新扫描": [
+  "Rescan",
+  "Neu scannen"
+ ],
+ "硬盘上没有找到模型。": [
+  "No models found on disk.",
+  "Keine Modelle auf der Festplatte gefunden."
+ ],
+ "对话模型（LM Studio / MLX）": [
+  "Chat models (LM Studio / MLX)",
+  "Chat-Modelle (LM Studio / MLX)"
+ ],
+ "MTP 预测模块": [
+  "MTP prediction modules",
+  "MTP-Vorhersagemodule"
+ ],
+ "对话模型（内置引擎）": [
+  "Chat models (built-in engine)",
+  "Chat-Modelle (integrierte Engine)"
+ ],
+ "对话模型（Ollama）": [
+  "Chat models (Ollama)",
+  "Chat-Modelle (Ollama)"
+ ],
+ "图片和视频模型文件（ComfyUI）": [
+  "Image and video model files (ComfyUI)",
+  "Bild- und Videomodelldateien (ComfyUI)"
+ ],
+ "修图组件": [
+  "Photo editing components",
+  "Komponenten für Fotobearbeitung"
+ ],
+ "其他模型文件": [
+  "Other model files",
+  "Andere Modelldateien"
+ ],
+ "语义分割模型（DETR）": [
+  "Semantic segmentation model (DETR)",
+  "Semantisches Segmentierungsmodell (DETR)"
+ ],
+ "AI 消除模型（LaMa）": [
+  "AI eraser model (LaMa)",
+  "KI-Radiermodell (LaMa)"
+ ],
+ "视频：%@": [
+  "Video: %@",
+  "Video: %@"
+ ],
+ "图片：%@": [
+  "Image: %@",
+  "Bild: %@"
+ ],
+ "用于：%@": [
+  "Used by: %@",
+  "Verwendet von: %@"
+ ],
+ "这是当前的对话默认模型，删除后对话会自动换成别的模型（没有其他本地模型时只能用云端）。": [
+  "This is the current default chat model. After deleting it, chats switch to another model automatically (cloud only if no other local model is left).",
+  "Das ist das aktuelle Standard-Chatmodell. Nach dem Löschen wechseln Chats automatisch zu einem anderen Modell (nur Cloud, wenn kein anderes lokales Modell übrig ist)."
+ ],
+ "这是当前的修图模型，删除后修图会换成别的能看图的模型。": [
+  "This is the current photo editing model. After deleting it, photo editing switches to another vision model.",
+  "Das ist das aktuelle Fotobearbeitungsmodell. Nach dem Löschen wird ein anderes Bildmodell verwendet."
+ ],
+ "这是「快慢模型自动分流」里的快速模型。": [
+  "This is the fast model used by automatic fast/slow routing.",
+  "Das ist das schnelle Modell der automatischen Schnell/Langsam-Verteilung."
+ ],
+ "MTP 加速引擎会停止并且不能再用；需要时要重新下载。": [
+  "The MTP acceleration engine will stop and can no longer be used; download again when needed.",
+  "Die MTP-Beschleunigung wird beendet und ist nicht mehr nutzbar; bei Bedarf erneut herunterladen."
+ ],
+ "这是这台电脑上唯一的本地对话模型。": [
+  "This is the only local chat model on this computer.",
+  "Das ist das einzige lokale Chatmodell auf diesem Computer."
+ ],
+ "当前选中的视频模型「%@」需要这个文件，删除后要重新下载才能生成视频。": [
+  "The selected video model “%@” needs this file; you'll have to download it again to make videos.",
+  "Das ausgewählte Videomodell „%@“ braucht diese Datei; zum Erstellen von Videos muss sie erneut geladen werden."
+ ],
+ "当前选中的图片模型「%@」需要这个文件，删除后要重新下载才能生成图片。": [
+  "The selected image model “%@” needs this file; you'll have to download it again to make images.",
+  "Das ausgewählte Bildmodell „%@“ braucht diese Datei; zum Erstellen von Bildern muss sie erneut geladen werden."
+ ],
+ "修图里用到它的功能会用不了，需要时可以重新下载。": [
+  "Photo editing features that use it will stop working; you can download it again when needed.",
+  "Fotobearbeitungsfunktionen, die es nutzen, funktionieren nicht mehr; bei Bedarf erneut herunterladen."
+ ],
+ "这个模型正在内存里，会先卸载。": [
+  "This model is in memory and will be unloaded first.",
+  "Dieses Modell ist im Speicher und wird zuerst entladen."
+ ],
+ "Ollama 没有运行，请先打开 Ollama 再删除。": [
+  "Ollama isn't running. Open Ollama first, then delete.",
+  "Ollama läuft nicht. Öffne zuerst Ollama und lösche dann."
+ ],
+ "ollama rm 失败：%@": [
+  "ollama rm failed: %@",
+  "ollama rm fehlgeschlagen: %@"
+ ],
+ "用 Ollama 删除": [
+  "Delete with Ollama",
+  "Mit Ollama löschen"
+ ],
+ "会用 Ollama 删除这个模型，释放约 %@（和其他 Ollama 模型共用的部分不会删）。不经过废纸篓，删除后不能找回，需要时可以重新下载。": [
+  "Ollama will delete this model, freeing about %@ (parts shared with other Ollama models are kept). It does not go to the Trash and can't be recovered; you can download it again when needed.",
+  "Ollama löscht dieses Modell und gibt etwa %@ frei (mit anderen Ollama-Modellen geteilte Teile bleiben). Es landet nicht im Papierkorb und kann nicht wiederhergestellt werden; bei Bedarf erneut herunterladen."
+ ],
+ "会把 %@ 的文件移到废纸篓。清空废纸篓后才真正释放硬盘空间；需要时可以重新下载。": [
+  "%@ of files will be moved to the Trash. Disk space is freed once you empty the Trash; you can download again when needed.",
+  "%@ an Dateien werden in den Papierkorb verschoben. Der Speicher wird erst nach dem Leeren des Papierkorbs frei; bei Bedarf erneut herunterladen."
+ ],
+ "删除会先把模型从内存卸载（或停掉用它的引擎），再把文件移到废纸篓；清空废纸篓后才真正释放硬盘空间。Ollama 的模型由 Ollama 自己删除，不经过废纸篓。": [
+  "Deleting first unloads the model from memory (or stops the engine using it), then moves the files to the Trash; disk space is freed once you empty the Trash. Ollama models are deleted by Ollama itself and skip the Trash.",
+  "Beim Löschen wird das Modell zuerst aus dem Speicher entladen (oder die Engine gestoppt) und dann in den Papierkorb verschoben; der Speicher wird nach dem Leeren frei. Ollama-Modelle löscht Ollama selbst, ohne Papierkorb."
+ ],
+ "包含 %lld 个文件：%@": [
+  "%lld files: %@",
+  "%lld Dateien: %@"
+ ],
+ "这个文件由 %@ 共用，删除后这些模型都要重新下载它。": [
+  "This file is shared by %@; all of them will need to download it again.",
+  "Diese Datei wird von %@ gemeinsam genutzt; alle müssen sie erneut herunterladen."
  ]
 }

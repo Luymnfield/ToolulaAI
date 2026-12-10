@@ -14,6 +14,7 @@ struct ModelsView: View {
             switch tab {
             case 0: ScrollView { localPage.padding(24) }
             case 1: ScrollView { downloadPage.padding(24) }
+            case 3: ScrollView { AllModelsPage().padding(24) }
             default: Form { cloudSection }.formStyle(.grouped)
             }
         }
@@ -41,10 +42,11 @@ struct ModelsView: View {
             Spacer(minLength: 12)
             Picker("模型", selection: $tab) {
                 Text("本地模型").tag(0)
+                Text("全部模型（硬盘）").tag(3)
                 Text("下载新模型").tag(1)
                 Text("云端 API").tag(2)
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 360)
+            .pickerStyle(.segmented).labelsHidden().fixedSize()
         }
         .padding(.horizontal, 24).padding(.vertical, 14)
     }
@@ -58,7 +60,7 @@ struct ModelsView: View {
             }
             UsageBar(fraction: f)
         }
-        .frame(minWidth: 130, maxWidth: 190)
+        .frame(minWidth: 100, maxWidth: 190)
     }
 
     /// 左边对话模型, 右边视频模型
